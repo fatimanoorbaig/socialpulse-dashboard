@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A responsive social media dashboard powered by JSONPlaceholder.">
+  <title>SocialPulse Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="SocialPulse home">
+      <span class="brand-mark">S</span>
+      <span>SocialPulse</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-view="posts-view">Posts Feed</button>
+      <button class="nav-btn" data-view="users-view">Users <span id="user-count"></span></button>
+      <button class="nav-btn" data-view="todos-view">Todo Tracker</button>
+      <button class="nav-btn" data-view="favorites-view">Favorites</button>
+    </nav>
+
+    <div class="top-actions">
+      <span class="api-indicator"><i></i> API connected</span>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark mode">☾</button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="welcome-row">
+      <div>
+        <p class="eyebrow">YOUR COMMUNITY AT A GLANCE</p>
+        <h1>Social Media Dashboard</h1>
+        <p class="muted">Explore posts, connect with users, and keep track of tasks.</p>
+      </div>
+      <div class="welcome-date" id="today-label"></div>
+    </section>
+
+    <section class="stats-overview">
+      <article class="overview-card">
+        <span class="stat-icon purple">▤</span>
+        <div><p>Total Posts</p><strong id="overview-posts">—</strong></div>
+      </article>
+
+      <article class="overview-card">
+        <span class="stat-icon blue">♙</span>
+        <div><p>Community Users</p><strong id="overview-users">—</strong></div>
+      </article>
+
+      <article class="overview-card">
+        <span class="stat-icon green">✓</span>
+        <div><p>Completed Tasks</p><strong id="overview-completed">—</strong></div>
+      </article>
+
+      <article class="overview-card">
+        <span class="stat-icon orange">◷</span>
+        <div><p>Pending Tasks</p><strong id="overview-pending">—</strong></div>
+      </article>
+    </section>
+
+    <section id="posts-view" class="view">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">COMMUNITY</p>
+          <h2>Posts Feed</h2>
+          <p class="muted">Discover what the community is sharing.</p>
+        </div>
+        <button id="show-create-post" class="button primary" type="button">＋ Create Post</button>
+      </div>
+
+      <form id="post-form" class="panel create-form hidden">
+        <h3>Create a post</h3>
+        <label for="new-post-title">Title</label>
+        <input id="new-post-title" name="title" maxlength="120" required placeholder="Write a post title">
+
+        <label for="new-post-body">Post</label>
+        <textarea id="new-post-body" name="body" rows="3" required placeholder="Share something with the community"></textarea>
+
+        <label for="new-post-user">Post as</label>
+        <select id="new-post-user" name="userId" required></select>
+
+        <div class="form-actions">
+          <button class="button primary" type="submit">Publish post</button>
+          <button id="cancel-create-post" class="button secondary" type="button">Cancel</button>
+        </div>
+        <p id="create-post-status" class="status" aria-live="polite"></p>
+      </form>
+
+      <div class="filter-panel">
+        <label class="search-box">
+          <span>⌕</span>
+          <input id="search-input" type="search" placeholder="Search posts by title..." aria-label="Search posts by title">
+        </label>
+
+        <label class="filter-select">
+          <span>Author</span>
+          <select id="author-filter">
+            <option value="all">All authors</option>
+          </select>
+        </label>
+
+        <label class="filter-select">
+          <span>Show</span>
+          <select id="post-scope">
+            <option value="all">All posts</option>
+            <option value="favorites">Favorites only</option>
+          </select>
+        </label>
+
+        <button id="clear-filters" class="button secondary" type="button">Clear filters</button>
+      </div>
+
+      <p id="posts-status" class="status" aria-live="polite">Loading posts...</p>
+      <div id="posts-container" class="posts-grid"></div>
+      <div id="pagination" class="pagination"></div>
+    </section>
+
+    <section id="post-details-view" class="view hidden">
+      <button id="back-to-posts" class="button secondary back-button" type="button">← Back to Posts</button>
+      <p id="detail-status" class="status" aria-live="polite"></p>
+      <div id="post-details"></div>
+
+      <div class="section-heading compact">
+        <div><p class="eyebrow">CONVERSATION</p><h2>Comments</h2></div>
+      </div>
+      <div id="comments-container" class="comments-list"></div>
+    </section>
+
+    <section id="users-view" class="view hidden">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PEOPLE</p>
+          <h2>Community Users</h2>
+          <p class="muted">Meet the people behind the posts.</p>
+        </div>
+      </div>
+
+      <label class="search-box user-search">
+        <span>⌕</span>
+        <input id="user-search" type="search" placeholder="Search users by name or username..." aria-label="Search users">
+      </label>
+
+      <p id="users-status" class="status" aria-live="polite">Loading users...</p>
+      <div id="users-container" class="users-grid"></div>
+    </section>
+
+    <section id="profile-view" class="view hidden">
+      <button id="back-to-users" class="button secondary back-button" type="button">← Back to Users</button>
+      <p id="profile-status" class="status" aria-live="polite"></p>
+      <div id="profile-details"></div>
+
+      <div class="section-heading compact">
+        <div><p class="eyebrow">AUTHOR ACTIVITY</p><h2>User Posts</h2></div>
+      </div>
+      <div id="profile-posts" class="posts-grid"></div>
+    </section>
+
+    <section id="todos-view" class="view hidden">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PRODUCTIVITY</p>
+          <h2>Todo Tracker</h2>
+          <p class="muted">Track completed and pending tasks.</p>
+        </div>
+      </div>
+
+      <div class="todo-stats">
+        <article class="todo-stat"><p>Total Tasks</p><strong id="total-tasks">0</strong></article>
+        <article class="todo-stat"><p>Completed</p><strong id="completed-tasks">0</strong></article>
+        <article class="todo-stat"><p>Pending</p><strong id="pending-tasks">0</strong></article>
+      </div>
+
+      <div class="todo-toolbar">
+        <div class="segmented">
+          <button class="todo-filter active" data-filter="all" type="button">All Tasks</button>
+          <button class="todo-filter" data-filter="completed" type="button">Completed</button>
+          <button class="todo-filter" data-filter="pending" type="button">Pending</button>
+        </div>
+
+        <label class="filter-select">
+          <span>Assigned to</span>
+          <select id="todo-user-filter">
+            <option value="all">All users</option>
+          </select>
+        </label>
+      </div>
+
+      <p id="todos-status" class="status" aria-live="polite">Loading tasks...</p>
+      <div id="todos-container" class="todos-list"></div>
+    </section>
+
+    <section id="favorites-view" class="view hidden">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SAVED FOR LATER</p>
+          <h2>Favorite Posts</h2>
+          <p class="muted">Your bookmarked posts in one place.</p>
+        </div>
+      </div>
+
+      <p id="favorites-status" class="status" aria-live="polite"></p>
+      <div id="favorites-container" class="posts-grid"></div>
+    </section>
+  </main>
+
+  <div id="edit-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <form id="edit-post-form" class="modal-card">
+      <div class="modal-heading">
+        <h2 id="edit-modal-title">Edit post</h2>
+        <button id="close-edit-modal" class="icon-btn" type="button" aria-label="Close">×</button>
+      </div>
+
+      <input id="edit-post-id" type="hidden">
+
+      <label for="edit-post-title">Title</label>
+      <input id="edit-post-title" required maxlength="120">
+
+      <label for="edit-post-body">Post</label>
+      <textarea id="edit-post-body" rows="4" required></textarea>
+
+      <div class="form-actions">
+        <button class="button primary" type="submit">Save changes</button>
+        <button id="cancel-edit" class="button secondary" type="button">Cancel</button>
+      </div>
+
+      <p id="edit-status" class="status" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <footer class="footer">
+    <p>SocialPulse Dashboard</p>
+    <span>Built with HTML, CSS & Vanilla JavaScript · JSONPlaceholder API</span>
+  </footer>
+</body>
+</html>
